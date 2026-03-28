@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>あなたにオススメの副業診断</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Maru Gothic Pro', 'Rounded Mplus 1c', 'BIZ UDPGothic', sans-serif;
+      background: #fff8ee;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* ヘッダー */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .header .subtitle {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 4px;
+    }
+    .header h1 {
+      font-size: clamp(20px, 5vw, 28px);
+      color: #e85f5f;
+      font-weight: 900;
+      line-height: 1.3;
+    }
+    .header h1 span {
+      display: inline-block;
+      background: #fff3c4;
+      border-radius: 6px;
+      padding: 0 6px;
+    }
+    .header .eye-icon {
+      font-size: 28px;
+      margin-right: 6px;
+    }
+
+    /* 進捗バー */
+    .progress-wrap {
+      width: 100%;
+      max-width: 520px;
+      margin-bottom: 20px;
+    }
+    .progress-label {
+      font-size: 12px;
+      color: #aaa;
+      text-align: right;
+      margin-bottom: 4px;
+    }
+    .progress-bar-bg {
+      background: #f0e0c8;
+      border-radius: 99px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, #f9a94a, #e85f5f);
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* カード */
+    .card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 520px;
+      animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: #f9a94a;
+      color: white;
+      font-size: 11px;
+      font-weight: bold;
+      border-radius: 99px;
+      padding: 2px 12px;
+      margin-bottom: 14px;
+    }
+
+    .question {
+      font-size: clamp(17px, 4vw, 22px);
+      font-weight: 900;
+      color: #333;
+      line-height: 1.5;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .question .highlight {
+      color: #e85f5f;
+    }
+
+    /* 選択肢ボタン */
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .choices.two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .choice-btn {
+      border: 2.5px solid #f0d8b8;
+      background: white;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: bold;
+      color: #444;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .choice-btn:hover {
+      border-color: #f9a94a;
+      background: #fff8ee;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(249,169,74,0.2);
+    }
+    .choice-btn.yes {
+      border-color: #f9a94a;
+      color: #e85f5f;
+    }
+    .choice-btn.yes:hover {
+      background: #fff3e0;
+    }
+    .choice-btn.no {
+      border-color: #aed6f1;
+      color: #2980b9;
+    }
+    .choice-btn.no:hover {
+      background: #eaf4fb;
+      border-color: #2980b9;
+    }
+    .choice-btn .choice-icon {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    /* スキル選択グリッド */
+    .skill-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .skill-btn {
+      border: 2.5px solid #e8e0d8;
+      background: white;
+      border-radius: 14px;
+      padding: 14px 10px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #444;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .skill-btn:hover {
+      border-color: #f9a94a;
+      background: #fff8ee;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(249,169,74,0.18);
+    }
+    .skill-btn .skill-icon {
+      display: block;
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    /* 結果カード */
+    .result-card {
+      text-align: center;
+    }
+    .result-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #f9a94a, #e85f5f);
+      color: white;
+      font-size: 13px;
+      font-weight: bold;
+      border-radius: 99px;
+      padding: 4px 18px;
+      margin-bottom: 16px;
+    }
+    .result-icon {
+      font-size: 56px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .result-type {
+      font-size: clamp(22px, 5vw, 30px);
+      font-weight: 900;
+      color: #e85f5f;
+      margin-bottom: 6px;
+    }
+    .result-desc {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .jobs-label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #888;
+      margin-bottom: 10px;
+    }
+    .jobs-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+    .job-tag {
+      background: #fff3e0;
+      border: 2px solid #f9a94a;
+      color: #e85f5f;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 99px;
+      padding: 6px 18px;
+    }
+
+    .result-message {
+      background: #fff8ee;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 14px;
+      color: #666;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      border-left: 4px solid #f9a94a;
+      text-align: left;
+    }
+
+    .retry-btn {
+      background: linear-gradient(135deg, #f9a94a, #e85f5f);
+      color: white;
+      border: none;
+      border-radius: 99px;
+      padding: 14px 40px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(232,95,95,0.3);
+    }
+    .retry-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(232,95,95,0.4);
+    }
+
+    /* 戻るボタン */
+    .back-btn {
+      background: none;
+      border: none;
+      color: #bbb;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 16px;
+      display: block;
+      width: 100%;
+      text-align: center;
+      transition: color 0.2s;
+    }
+    .back-btn:hover { color: #888; }
+
+    /* フッター */
+    .footer {
+      margin-top: 32px;
+      font-size: 12px;
+      color: #ccc;
+      text-align: center;
+    }
+
+    /* スタート画面 */
+    .start-card {
+      text-align: center;
+    }
+    .start-card .lion {
+      font-size: 60px;
+      display: block;
+      margin-bottom: 12px;
+    }
+    .start-card p {
+      font-size: 15px;
+      color: #666;
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+    .start-btn {
+      background: linear-gradient(135deg, #f9a94a, #e85f5f);
+      color: white;
+      border: none;
+      border-radius: 99px;
+      padding: 16px 48px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(232,95,95,0.3);
+      transition: all 0.2s;
+    }
+    .start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(232,95,95,0.4);
+    }
+
+    @media (max-width: 400px) {
+      .card { padding: 24px 18px; }
+      .skill-grid { grid-template-columns: 1fr 1fr; }
+      .choices.two-col { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="subtitle">フローチャートで興味のある副業を見つけよう！</div>
+  <h1><span class="eye-icon">👀</span>あなたにオススメの<span>副業診断</span></h1>
+</div>
+
+<div class="progress-wrap" id="progressWrap" style="display:none">
+  <div class="progress-label" id="progressLabel">1 / 6</div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="card" id="mainCard"></div>
+
+<div class="footer">© 副業診断アプリ</div>
+
+<script>
+// ============================================================
+// データ定義
+// ============================================================
+const RESULTS = {
+  pioneering: {
+    icon: '🏠',
+    type: '開拓者系',
+    desc: '安定した資産収入を目指すあなたにぴったり！\n多少のリスクを乗り越えてでも、大きなリターンを狙えます。',
+    jobs: ['不動産賃貸業'],
+    message: '初期投資は必要ですが、一度軌道に乗ると安定した収入源になります。まずは不動産投資の勉強から始めてみましょう！'
+  },
+  merchant: {
+    icon: '📦',
+    type: '商人系',
+    desc: 'まずは手軽に始められる副業からスタート！\n不用品販売を通じてビジネスの感覚を身につけられます。',
+    jobs: ['せどり', '不用品販売'],
+    message: 'メルカリやヤフオクなどのプラットフォームを活用して、まずは自宅の不用品から販売してみましょう。慣れてきたらせどりに発展させるのもおすすめです！'
+  },
+  writer: {
+    icon: '✍️',
+    type: '文筆家系',
+    desc: '文章を書くのが好きなあなたにピッタリ！\n好きなことを書いて収入につなげましょう。',
+    jobs: ['アフィリエイトブログ', 'Webライティング'],
+    message: '文章力を活かして収入を得られます。ブログは時間がかかりますが、資産になります。ライティングは比較的早く収入につながります。クラウドワークスなどで案件を探してみましょう！'
+  },
+  bizSupporter: {
+    icon: '💻',
+    type: 'ビジネスサポーター系',
+    desc: '誰かのビジネスを支えるのが得意なあなたに！\nサポートする仕事で安定した副収入を。',
+    jobs: ['オンライン秘書', 'LINE構築'],
+    message: '起業家や経営者をサポートする仕事です。スキルを身につけながら収入を得られます。クラウドソーシングサイトで経験を積みましょう！'
+  },
+  creator: {
+    icon: '📱',
+    type: '投稿・配信者系',
+    desc: '自己表現が好きなあなたに！\n自分のキャラクターで人気を集めましょう。',
+    jobs: ['YouTube', 'ライバー', 'Instagram'],
+    message: '自分を表現することで収入につなげます。最初はファンが少なくても、継続することで伸びていきます。得意なジャンルから発信してみましょう！'
+  },
+  specialist: {
+    icon: '🏆',
+    type: 'スペシャリスト系',
+    desc: 'あなたの経験とスキルは立派な商品！\n専門性を活かしてコンサルやスキル販売を。',
+    jobs: ['スキル販売', 'コンサルティング'],
+    message: 'ストアカやタイムチケット、coconalaなどのプラットフォームでスキルを販売できます。あなたの経験・知識に価値があります！'
+  },
+  artisan: {
+    icon: '🎨',
+    type: '職人系',
+    desc: '創造性を武器にするあなたに！\nものづくりで独自の世界観を表現しましょう。',
+    jobs: ['デジタルコンテンツ販売', 'ハンドメイド'],
+    message: 'minne・Creemaなどでハンドメイド作品を販売したり、note・Booth などでデジタルコンテンツを販売できます。あなたの創造力を収入に変えましょう！'
+  },
+  itCreator: {
+    icon: '🖥️',
+    type: 'ITクリエイター系',
+    desc: 'ITスキルで作品を生み出すあなたに！\nデジタル技術で高単価の副業を狙えます。',
+    jobs: ['Webデザイン', 'プログラミング', '動画編集'],
+    message: 'ITスキルは高単価案件が豊富です。ランサーズ・クラウドワークスなどで案件を探しながら、ポートフォリオを作っていきましょう！'
+  },
+  videoCreator: {
+    icon: '🎬',
+    type: '動画クリエイター系',
+    desc: '動画制作技術があるあなたにピッタリ！\n映像スキルを副業収入につなげましょう。',
+    jobs: ['動画編集', 'YouTube'],
+    message: '動画編集スキルは需要急増中！YouTuberの編集代行から始めたり、自分でYouTubeチャンネルを開設したりと選択肢が豊富です。'
+  },
+  expert: {
+    icon: '🎓',
+    type: '専門家系',
+    desc: '専門知識はそれだけで武器になります！\nあなたの知識でコンテンツビジネスを。',
+    jobs: ['YouTube', 'コンサルティング', 'デジタルコンテンツ販売'],
+    message: '専門知識を発信することで権威性が高まり、コンサルやコンテンツ販売につながります。まずは自分の得意分野で情報発信を始めましょう！'
+  },
+  itSupport: {
+    icon: '⚙️',
+    type: 'ITサポート系',
+    desc: 'ITスキルでサポート業務が向いています！\nリモートで働けるIT系副業を始めよう。',
+    jobs: ['オンライン秘書', 'Webデザイン', 'プログラミング'],
+    message: 'ITスキルがあれば場所を選ばずに働けます。まずはスキルレベルに合った案件から挑戦してみましょう！'
+  },
+  marketing: {
+    icon: '📣',
+    type: 'マーケター系',
+    desc: 'マーケティングスキルを活かせる副業！\nSNSやLINEを使ったビジネスが向いています。',
+    jobs: ['LINE構築', 'Instagram運用'],
+    message: 'SNSマーケティングの需要は急増中です。企業のInstagram運用代行やLINE公式アカウントの構築・運用を受託しましょう！'
+  },
+  analyst: {
+    icon: '🔍',
+    type: '情報活用系',
+    desc: '情報収集・分析力を副業に活かそう！\nリサーチ力が武器になります。',
+    jobs: ['せどり', 'Instagram'],
+    message: '市場リサーチ力があれば、せどりで利益商品を見極めたり、Instagramでトレンドを掴んだコンテンツを作れます！'
+  },
+  backOffice: {
+    icon: '📋',
+    type: 'バックオフィス系',
+    desc: 'バックオフィスのスキルは副業でも大人気！\nオンライン秘書として活躍できます。',
+    jobs: ['オンライン秘書'],
+    message: 'Excelや事務処理スキルを持つあなたは、オンライン秘書として引く手あまたです。Workship・ランサーズなどで探してみましょう！'
+  },
+  handmade: {
+    icon: '✂️',
+    type: 'ものづくり系',
+    desc: 'ものづくりの技術を副業に！\nハンドメイド作品で世界に一つの価値を。',
+    jobs: ['ハンドメイド'],
+    message: 'minneやCreemaに出品して、あなたの作品を世界中に届けましょう。得意な手工芸をそのまま副業にできます！'
+  },
+  liveStreamer: {
+    icon: '🎤',
+    type: 'コミュニケーター系',
+    desc: 'コミュニケーション力はライバーの武器！\nトーク力で収入を得ましょう。',
+    jobs: ['ライバー'],
+    message: '17LIVE・Pocochaなどのライブ配信アプリで活動できます。話す内容は何でもOK。まず気軽に始めてみましょう！'
+  },
+  skillSeller: {
+    icon: '💡',
+    type: 'スキル販売',
+    desc: 'どんなスキルでも売りに出せます！\nあなたが持っているスキルを棚卸ししよう。',
+    jobs: ['スキル販売', 'coconala', 'ストアカ'],
+    message: 'スキル販売はどんなスキルでも売りに出せます！料理、写真撮影、占い、語学…あなたが「得意」と思うことは全てビジネスになります。'
+  }
+};
+
+// ============================================================
+// 質問フロー定義
+// ============================================================
+const FLOW = {
+  start: {
+    id: 'start',
+    type: 'yesno',
+    badge: 'Q1',
+    question: 'なんらかの<span class="highlight">特技・スキル・好きなこと</span>はありますか？',
+    yes: 'skillSelect',
+    no: 'wantToDo',
+    totalSteps: 6,
+    step: 1
+  },
+  skillSelect: {
+    id: 'skillSelect',
+    type: 'skill',
+    badge: 'Q2',
+    question: 'どんな<span class="highlight">スキル・好きなこと</span>がありますか？',
+    totalSteps: 6,
+    step: 2,
+    choices: [
+      { icon: '✍️', label: '文章力', result: 'writer' },
+      { icon: '🎬', label: '動画制作技術', result: 'videoCreator' },
+      { icon: '🎓', label: '専門知識・技術', result: 'expert' },
+      { icon: '💻', label: 'ITスキル', result: 'itSupport' },
+      { icon: '📣', label: 'マーケティングスキル', result: 'marketing' },
+      { icon: '🔍', label: '情報収集力・分析力', result: 'analyst' },
+      { icon: '📋', label: 'バックオフィスのスキル', result: 'backOffice' },
+      { icon: '✂️', label: 'ものづくり技術', result: 'handmade' },
+      { icon: '🎤', label: 'コミュニケーション力', result: 'liveStreamer' },
+      { icon: '💡', label: 'とにかくスキルを売りたい', result: 'skillSeller' }
+    ]
+  },
+  wantToDo: {
+    id: 'wantToDo',
+    type: 'choices3',
+    badge: 'Q2',
+    question: '<span class="highlight">やりたいこと</span>はどれに近いですか？',
+    totalSteps: 6,
+    step: 2,
+    choices: [
+      { icon: '🏔️', label: '荒波を乗り越えてでも\n大きく安定した収入源を得たい', next: null, result: 'pioneering' },
+      { icon: '📦', label: 'まずはサクッと不用品販売から\nステップアップしたい', next: null, result: 'merchant' },
+      { icon: '📚', label: 'スキルを身につけて\n副業したい', next: 'likeWriting', result: null }
+    ]
+  },
+  likeWriting: {
+    id: 'likeWriting',
+    type: 'yesno',
+    badge: 'Q3',
+    question: '文章を書くのは<span class="highlight">わりと好き</span>ですか？',
+    yes: 'writer_result',
+    no: 'personality',
+    totalSteps: 6,
+    step: 3
+  },
+  writer_result: { type: 'result', result: 'writer' },
+  personality: {
+    id: 'personality',
+    type: 'yesno2',
+    badge: 'Q4',
+    question: '<span class="highlight">自分の性格</span>に合うのはどちら？',
+    totalSteps: 6,
+    step: 4,
+    choice1: { icon: '💪', label: '自分で成果を出す仕事', next: 'workStyle' },
+    choice2: { icon: '🤝', label: '誰かのビジネスを助ける仕事', result: 'bizSupporter' }
+  },
+  workStyle: {
+    id: 'workStyle',
+    type: 'yesno2',
+    badge: 'Q5',
+    question: '<span class="highlight">どちらの働き方</span>が好きですか？',
+    totalSteps: 6,
+    step: 5,
+    choice1: { icon: '🕶️', label: '裏方として黙々と進める働き方', next: 'interest' },
+    choice2: { icon: '⭐', label: '自分が前に出て自己表現する働き方', result: 'creator' }
+  },
+  interest: {
+    id: 'interest',
+    type: 'choices3',
+    badge: 'Q6',
+    question: '<span class="highlight">興味がある仕事</span>はどれですか？',
+    totalSteps: 6,
+    step: 6,
+    choices: [
+      { icon: '🏆', label: '自分の経験を活かした仕事', next: null, result: 'specialist' },
+      { icon: '🎨', label: '創造性を武器にする仕事', next: null, result: 'artisan' },
+      { icon: '🖥️', label: 'ITスキルでものづくりをする仕事', next: null, result: 'itCreator' }
+    ]
+  }
+};
+
+// ============================================================
+// アプリ状態
+// ============================================================
+let history = [];
+let currentNode = 'start';
+
+// ============================================================
+// レンダリング
+// ============================================================
+function render(nodeId) {
+  const card = document.getElementById('mainCard');
+  const progressWrap = document.getElementById('progressWrap');
+
+  if (nodeId === 'start_screen') {
+    progressWrap.style.display = 'none';
+    card.innerHTML = renderStartScreen();
+    return;
+  }
+
+  // 結果処理
+  if (nodeId === 'writer_result') {
+    showResult('writer');
+    return;
+  }
+
+  const node = FLOW[nodeId];
+  if (!node) return;
+
+  if (node.type === 'result') {
+    showResult(node.result);
+    return;
+  }
+
+  // 進捗バー更新
+  progressWrap.style.display = 'block';
+  const step = node.step || 1;
+  const total = node.totalSteps || 6;
+  document.getElementById('progressLabel').textContent = `${step} / ${total}`;
+  document.getElementById('progressFill').style.width = `${(step / total) * 100}%`;
+
+  let html = '';
+
+  if (node.type === 'yesno') {
+    html = `
+      <div class="step-badge">${node.badge}</div>
+      <div class="question">${node.question}</div>
+      <div class="choices two-col">
+        <button class="choice-btn yes" onclick="goTo('${node.yes}', '${nodeId}')">
+          <span class="choice-icon">👍</span>はい
+        </button>
+        <button class="choice-btn no" onclick="goTo('${node.no}', '${nodeId}')">
+          <span class="choice-icon">👎</span>いいえ
+        </button>
+      </div>
+      ${renderBack()}
+    `;
+  } else if (node.type === 'yesno2') {
+    const c1 = node.choice1;
+    const c2 = node.choice2;
+    const c1next = c1.next ? `goTo('${c1.next}', '${nodeId}')` : `showResult('${c1.result}')`;
+    const c2next = c2.next ? `goTo('${c2.next}', '${nodeId}')` : `showResult('${c2.result}')`;
+    html = `
+      <div class="step-badge">${node.badge}</div>
+      <div class="question">${node.question}</div>
+      <div class="choices">
+        <button class="choice-btn yes" onclick="${c1next}">
+          <span class="choice-icon">${c1.icon}</span>${c1.label}
+        </button>
+        <button class="choice-btn no" onclick="${c2next}">
+          <span class="choice-icon">${c2.icon}</span>${c2.label}
+        </button>
+      </div>
+      ${renderBack()}
+    `;
+  } else if (node.type === 'choices3') {
+    const btns = node.choices.map(c => {
+      const action = c.result
+        ? `showResult('${c.result}')`
+        : `goTo('${c.next}', '${nodeId}')`;
+      return `
+        <button class="choice-btn" onclick="${action}" style="text-align:left; padding: 16px 18px;">
+          <span style="font-size:18px; margin-right:10px;">${c.icon}</span>${c.label.replace(/\n/g, '<br>')}
+        </button>`;
+    }).join('');
+    html = `
+      <div class="step-badge">${node.badge}</div>
+      <div class="question">${node.question}</div>
+      <div class="choices">${btns}</div>
+      ${renderBack()}
+    `;
+  } else if (node.type === 'skill') {
+    const btns = node.choices.map(c =>
+      `<button class="skill-btn" onclick="showResult('${c.result}')">
+        <span class="skill-icon">${c.icon}</span>${c.label}
+      </button>`
+    ).join('');
+    html = `
+      <div class="step-badge">${node.badge}</div>
+      <div class="question">${node.question}</div>
+      <div class="skill-grid">${btns}</div>
+      ${renderBack()}
+    `;
+  }
+
+  card.innerHTML = html;
+}
+
+function renderBack() {
+  if (history.length === 0) return '';
+  return `<button class="back-btn" onclick="goBack()">← 前の質問に戻る</button>`;
+}
+
+function renderStartScreen() {
+  return `
+    <div class="start-card">
+      <span class="lion">🦁</span>
+      <div class="question">あなたにぴったりの<br><span class="highlight">副業</span>を診断しよう！</div>
+      <p>いくつかの質問に答えるだけで、<br>あなたに合った副業タイプがわかります。<br>所要時間：約1〜2分</p>
+      <button class="start-btn" onclick="startDiagnosis()">診断スタート！</button>
+    </div>
+  `;
+}
+
+function startDiagnosis() {
+  history = [];
+  currentNode = 'start';
+  render('start');
+}
+
+function goTo(nextId, fromId) {
+  history.push(fromId);
+  currentNode = nextId;
+  render(nextId);
+}
+
+function goBack() {
+  if (history.length === 0) return;
+  const prev = history.pop();
+  currentNode = prev;
+  render(prev);
+}
+
+function showResult(resultKey) {
+  const r = RESULTS[resultKey];
+  if (!r) return;
+
+  const progressWrap = document.getElementById('progressWrap');
+  progressWrap.style.display = 'none';
+
+  const jobTags = r.jobs.map(j => `<span class="job-tag">${j}</span>`).join('');
+
+  document.getElementById('mainCard').innerHTML = `
+    <div class="result-card">
+      <div class="result-badge">診断結果</div>
+      <span class="result-icon">${r.icon}</span>
+      <div class="result-type">${r.type}</div>
+      <div class="result-desc">${r.desc}</div>
+      <div class="jobs-label">オススメの副業</div>
+      <div class="jobs-list">${jobTags}</div>
+      <div class="result-message">💡 ${r.message}</div>
+      <button class="retry-btn" onclick="resetDiagnosis()">もう一度診断する</button>
+    </div>
+  `;
+}
+
+function resetDiagnosis() {
+  history = [];
+  render('start_screen');
+}
+
+// ============================================================
+// 初期化
+// ============================================================
+render('start_screen');
+</script>
+</body>
+</html>
